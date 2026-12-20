@@ -1,0 +1,24 @@
+# Packages (recreated by npm install)
+node_modules/
+
+# SECRETS - never upload these
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# AI tool folders
+.agents/
+.claude/
+.cursor/
+.devin/

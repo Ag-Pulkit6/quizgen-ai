@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int           @id @default(autoincrement())
+  name              String
+  email             String        @unique
+  passwordHash      String
+  resetTokenHash    String?       @unique
+  resetTokenExpires DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  quizzes           Quiz[]
+  attempts          QuizAttempt[]
+}
+
+model Quiz {
+  id            Int           @id @default(autoincrement())
+  userId        Int
+  title         String
+  topic         String
+  subject       String        @default("General Knowledge")
+  difficulty    String
+  questionCount Int
+  createdAt     DateTime      @default(now())
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions     Question[]
+  attempts      QuizAttempt[]
+
+  @@index([userId, createdAt])
+}
+
+model Question {
+  id            Int          @id @default(autoincrement())
+  quizId        Int
+  questionText  String
+  options       Json
+  correctAnswer Int
+  explanation   String
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userAnswers   UserAnswer[]
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id              Int          @id @default(autoincrement())
+  userId          Int
+  quizId          Int
+  score           Int
+  correctCount    Int          @default(0)
+  incorrectCount  Int          @default(0)
+  unansweredCount Int          @default(0)
+  totalQuestions  Int
+  percentage      Float
+  createdAt       DateTime     @default(now())
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz            Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers         UserAnswer[]
+
+  @@index([userId, createdAt])
+  @@index([quizId])
+}
+
+model UserAnswer {
+  id             Int         @id @default(autoincrement())
+  attemptId      Int
+  questionId     Int
+  selectedOption Int?
+  isCorrect      Boolean
+  attempt        QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question       Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@index([questionId])
+}
